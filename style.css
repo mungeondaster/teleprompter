@@ -143,10 +143,16 @@ dialog::backdrop { background: rgba(0,0,0,.65); }
   background: rgba(20,22,28,.92); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 14px; white-space: nowrap; }
 #areaPreview .ap-hint:empty { display: none; }
 
-/* ---------- camera mode with the phone sideways: controls move to the right edge ---------- */
-@media (orientation: landscape) {
-  #stage.camera #camBar { top: 0; bottom: 0; left: auto; right: 0; width: calc(env(safe-area-inset-right) + 104px);
-    flex-direction: column; gap: 22px; padding: 12px calc(env(safe-area-inset-right) + 12px) 12px 12px; }
-  #stage.camera #viewport, #areaPreview.land .ap-box { right: calc(env(safe-area-inset-right) + 104px); }
-  #stage.camera #hud { bottom: calc(env(safe-area-inset-bottom) + 8px); right: calc(env(safe-area-inset-right) + 112px); }
-}
+/* ---------- camera mode with the phone sideways ----------
+   Record controls sit in a column on the side away from the camera (.cam-right = camera on the right).
+   The script box is placed by app.js against the camera side. */
+:root { --colw: calc(max(env(safe-area-inset-left), env(safe-area-inset-right)) + 104px); }
+#colProbe { position: fixed; top: 0; left: 0; height: 0; width: var(--colw); visibility: hidden; pointer-events: none; }
+#stage.camera.land #camBar { top: 0; bottom: 0; left: auto; right: 0; width: var(--colw);
+  flex-direction: column; gap: 22px; padding: 12px; }
+#stage.camera.land.cam-right #camBar { right: auto; left: 0; }
+#stage.camera.land #hud { bottom: calc(env(safe-area-inset-bottom) + 8px); left: 8px; right: calc(var(--colw) + 8px); }
+#stage.camera.land.cam-right #hud { left: calc(var(--colw) + 8px); right: 8px; }
+#areaPreview .ap-side { position: absolute; top: 0; bottom: 0; width: var(--colw); display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 10px, transparent 10px 20px); color: #ccd; font: 600 13px system-ui, sans-serif; text-align: center; }
+#areaPreview .ap-cam { position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: #111; border: 3px solid #4da3ff; }

@@ -106,6 +106,12 @@
     <p class="muted small">Drag a slider to see a red outline of where the script will sit over the camera.</p>
     <div class="field"><label for="overlayHeight">Script area height, upright <b id="overlayHeightVal"></b></label><input type="range" id="overlayHeight" class="area-slider" data-orient="portrait" min="20" max="100" step="5"></div>
     <div class="field"><label for="overlayHeightLand">Script area height, sideways <b id="overlayHeightLandVal"></b></label><input type="range" id="overlayHeightLand" class="area-slider" data-orient="landscape" min="20" max="100" step="5"></div>
+    <div class="field"><label for="overlayWidthLand">Script area width, sideways <b id="overlayWidthLandVal"></b></label><input type="range" id="overlayWidthLand" class="area-slider" data-orient="landscape" min="30" max="100" step="5"></div>
+    <div class="field inline">
+      <label for="camSide">Camera side when sideways</label>
+      <select id="camSide" class="area-slider" data-orient="landscape"><option value="auto">Automatic</option><option value="left">Left</option><option value="right">Right</option></select>
+    </div>
+    <p class="muted small">Sideways, the script hugs the camera's side of the screen so your eyes stay near the lens. The record buttons move to the other side.</p>
     <div class="field"><label for="overlayDim">Script backdrop darkness <b id="overlayDimVal"></b></label><input type="range" id="overlayDim" class="area-slider" min="0" max="95" step="5"></div>
     <div class="field inline"><label for="recScroll">Start scrolling when recording starts</label><input type="checkbox" id="recScroll" class="switch"></div>
     <div class="field inline"><label for="audio">Record microphone audio</label><input type="checkbox" id="audio" class="switch"></div>
@@ -184,9 +190,12 @@
 
 <!-- ============ SCRIPT-AREA PREVIEW (shown while dragging camera sliders) ============ -->
 <div id="areaPreview" hidden>
+  <div class="ap-side" hidden>Record<br>buttons</div>
+  <div class="ap-cam" hidden title="Camera"></div>
   <div class="ap-box"><div class="ap-text"></div><span class="ap-label"></span></div>
   <div class="ap-hint"></div>
 </div>
+<div id="colProbe"></div>
 
 <script src="importers.js"></script>
 <script src="app.js"></script>

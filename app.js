@@ -28,7 +28,7 @@ const DEFAULTS = {
   textColor: '#ffffff', bgColor: '#000000', cues: true, cueColor: '#ffd166',
   speed: 5, countdown: 3, guide: true, guidePos: 30, stick: true,
   mirrorH: false, mirrorV: false,
-  overlayHeight: 45, overlayHeightLand: 100, overlayDim: 55, recScroll: true, audio: true, quality: '1080', facing: 'user',
+  overlayHeight: 45, overlayHeightLand: 100, overlayWidthLand: 70, camSide: 'auto', overlayDim: 55, recScroll: true, audio: true, quality: '1080', facing: 'user',
 };
 const FONTS = {
   sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -57,10 +57,24 @@ function stats() {
 
 const FMT = {
   fontSize: v => v + 'px', lineHeight: v => (+v).toFixed(2), margin: v => v + '%', speed: v => v,
-  countdown: v => v == 0 ? 'off' : v + 's', guidePos: v => v + '%', overlayHeight: v => v + '%', overlayHeightLand: v => v + '%', overlayDim: v => v + '%',
+  countdown: v => v == 0 ? 'off' : v + 's', guidePos: v => v + '%', overlayHeight: v => v + '%', overlayHeightLand: v => v + '%', overlayWidthLand: v => v + '%', overlayDim: v => v + '%',
 };
 const isLandscape = () => matchMedia('(orientation: landscape)').matches;
 const areaHeight = () => isLandscape() ? S.overlayHeightLand : S.overlayHeight;
+// Which side of the screen the front camera is on when the phone is sideways.
+// landscape-primary = top of the phone turned to the left, so the camera is on the left.
+function cameraSide() {
+  if (S.camSide !== 'auto') return S.camSide;
+  const t = screen.orientation?.type;
+  if (t) return t === 'landscape-secondary' ? 'right' : 'left';
+  return window.orientation === -90 ? 'right' : 'left';
+}
+// Sideways script box in px: hugs the camera side and never runs under the record-button column.
+function landBox() {
+  const side = cameraSide(), col = $('#colProbe').offsetWidth || 104;
+  const w = Math.round((innerWidth - col) * S.overlayWidthLand / 100);
+  return { side, w, left: side === 'left' ? 0 : innerWidth - w };
+}
 function bindControls() {
   for (const key of Object.keys(DEFAULTS)) {
     const el = document.getElementById(key);
@@ -185,6 +199,16 @@ function layoutStage(keepRatio) {
   const camera = mode === 'camera';
   stage.style.background = camera ? '#000' : S.bgColor;
   viewport.style.height = camera ? areaHeight() + '%' : '';
+  const land = camera && isLandscape();
+  stage.classList.toggle('land', land);
+  if (land) {
+    const b = landBox();
+    stage.classList.toggle('cam-right', b.side === 'right');
+    viewport.style.left = b.left + 'px'; viewport.style.width = b.w + 'px'; viewport.style.right = 'auto';
+  } else {
+    stage.classList.remove('cam-right');
+    viewport.style.left = viewport.style.width = viewport.style.right = '';
+  }
   viewport.style.background = camera ? `rgba(0,0,0,${S.overlayDim / 100})` : 'transparent';
   textStyle(scroller);
   flip.style.transform = mirrorTransform();
@@ -201,6 +225,10 @@ function layoutStage(keepRatio) {
   render(true);
 }
 addEventListener('resize', () => { if (mode) layoutStage(true); });
+// Turning the phone 180° (camera left <-> right) keeps the same size, so resize doesn't fire.
+const onTurn = () => { if (mode) layoutStage(true); if (!ap.hidden) showAreaPreview(); };
+screen.orientation?.addEventListener?.('change', onTurn);
+addEventListener('orientationchange', () => setTimeout(onTurn, 50));
 
 let lastPos = -1;
 function render(force) {
@@ -274,7 +302,12 @@ function fmtTime(s) { s = Math.round(s); return String(Math.floor(s / 60)).padSt
 
 let hudTimer;
 function showHud() { hud.classList.remove('hide'); clearTimeout(hudTimer); if (P.playing) hideHudSoon(); }
-function hideHudSoon() { clearTimeout(hudTimer); hudTimer = setTimeout(() => { if (P.playing) hud.classList.add('hide'); }, 2500); }
+function hideHudSoon() {
+  clearTimeout(hudTimer);
+  // sideways camera mode: the controls cover the script, so get them out of the way quickly
+  const delay = mode === 'camera' && isLandscape() ? 900 : 2500;
+  hudTimer = setTimeout(() => { if (P.playing) hud.classList.add('hide'); }, delay);
+}
 
 let toastTimer;
 function toast(msg) {
@@ -600,11 +633,22 @@ function showAreaPreview() {
   const box = ap.querySelector('.ap-box');
   box.style.height = h + '%';
   box.style.background = `rgba(0,0,0,${S.overlayDim / 100})`;
+  const exact = land && isLandscape();
+  const side = ap.querySelector('.ap-side'), dot = ap.querySelector('.ap-cam');
+  side.hidden = dot.hidden = !exact;
+  if (exact) {
+    const b = landBox();
+    box.style.left = b.left + 'px'; box.style.width = b.w + 'px'; box.style.right = 'auto';
+    side.style.left = b.side === 'left' ? 'auto' : '0'; side.style.right = b.side === 'left' ? '0' : 'auto';
+    dot.style.left = b.side === 'left' ? '6px' : 'auto'; dot.style.right = b.side === 'left' ? 'auto' : '6px';
+  } else {
+    box.style.left = box.style.width = box.style.right = '';
+  }
   const t = ap.querySelector('.ap-text');
   textStyle(t);
   t.innerHTML = renderScript(S.script.slice(0, 800));
   t.style.paddingTop = Math.round(box.clientHeight * Math.min(S.guidePos, 40) / 100) + 'px';
-  ap.querySelector('.ap-label').textContent = `Script area ${h}%`;
+  ap.querySelector('.ap-label').textContent = land ? `Script area ${S.overlayWidthLand}% wide × ${h}% tall` : `Script area ${h}%`;
   ap.querySelector('.ap-hint').textContent = land === isLandscape() ? ''
     : land ? 'Turn your phone sideways to see this setting' : 'Hold your phone upright to see this setting';
   clearTimeout(apTimer);
