@@ -47,8 +47,9 @@
     <div id="preview"><div id="previewText">This is how your script will look.<br>[pause] Then keep reading.</div></div>
   </section>
 
-  <section class="card">
-    <h2>Text</h2>
+  <details class="card fold" data-fold="text">
+    <summary><h2>Text</h2></summary>
+    <div class="fold-body">
     <div class="field"><label for="fontSize">Font size <b id="fontSizeVal"></b></label><input type="range" id="fontSize" min="20" max="180" step="2"></div>
     <div class="field"><label for="lineHeight">Line spacing <b id="lineHeightVal"></b></label><input type="range" id="lineHeight" min="1" max="2.2" step="0.05"></div>
     <div class="field"><label for="margin">Side margins <b id="marginVal"></b></label><input type="range" id="margin" min="0" max="30" step="1"></div>
@@ -83,26 +84,32 @@
     </div>
     <div class="field inline"><label for="cues">Highlight [cues]</label><input type="checkbox" id="cues" class="switch"></div>
     <div class="field inline"><label for="cueColor">Cue colour</label><input type="color" id="cueColor"></div>
-  </section>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2>Scrolling</h2>
+  <details class="card fold" data-fold="scroll">
+    <summary><h2>Scrolling</h2></summary>
+    <div class="fold-body">
     <div class="field"><label for="speed">Speed <b id="speedVal"></b></label><input type="range" id="speed" min="0.5" max="30" step="0.5"></div>
     <div class="field"><label for="countdown">Countdown <b id="countdownVal"></b></label><input type="range" id="countdown" min="0" max="10" step="1"></div>
     <div class="field inline"><label for="guide">Reading guide line</label><input type="checkbox" id="guide" class="switch"></div>
     <div class="field"><label for="guidePos">Guide position <b id="guidePosVal"></b></label><input type="range" id="guidePos" min="5" max="70" step="1"></div>
     <div class="field inline"><label for="stick">Analog stick scrubs text</label><input type="checkbox" id="stick" class="switch"></div>
-  </section>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2>Teleprompter glass</h2>
+  <details class="card fold" data-fold="glass">
+    <summary><h2>Teleprompter glass</h2></summary>
+    <div class="fold-body">
     <p class="muted small">Mirror the text so it reads correctly when reflected in beam-splitter glass.</p>
     <div class="field inline"><label for="mirrorH">Mirror horizontally (reversed text)</label><input type="checkbox" id="mirrorH" class="switch"></div>
     <div class="field inline"><label for="mirrorV">Flip vertically</label><input type="checkbox" id="mirrorV" class="switch"></div>
-  </section>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2>Camera mode</h2>
+  <details class="card fold" data-fold="camera">
+    <summary><h2>Camera mode</h2></summary>
+    <div class="fold-body">
     <p class="muted small">Drag a slider to see a red outline of where the script will sit over the camera.</p>
     <div class="field"><label for="overlayHeight">Script area height, upright <b id="overlayHeightVal"></b></label><input type="range" id="overlayHeight" class="area-slider" data-orient="portrait" min="20" max="100" step="5"></div>
     <div class="field"><label for="overlayHeightLand">Script area height, sideways <b id="overlayHeightLandVal"></b></label><input type="range" id="overlayHeightLand" class="area-slider" data-orient="landscape" min="20" max="100" step="5"></div>
@@ -122,7 +129,8 @@
       <select id="quality"><option value="720">720p</option><option value="1080">1080p</option><option value="2160">4K (if supported)</option></select>
     </div>
     <p class="muted small">The script overlay is only on screen. Recordings contain just the camera and microphone.</p>
-  </section>
+    </div>
+  </details>
 
   <section class="card">
     <button class="btn ghost" id="btnReset">Reset settings to defaults</button>

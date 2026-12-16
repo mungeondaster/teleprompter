@@ -690,3 +690,17 @@ addEventListener('resize', () => { if (!ap.hidden) showAreaPreview(); });
 bindControls();
 applyStyle();
 stats();
+
+// ---------- Collapsible settings sections (remember which are open) ----------
+(() => {
+  const KEY = 'cue.folds.v1';
+  let open = {};
+  try { open = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  $$('details.fold').forEach(d => {
+    d.open = !!open[d.dataset.fold];
+    d.addEventListener('toggle', () => {
+      open[d.dataset.fold] = d.open;
+      try { localStorage.setItem(KEY, JSON.stringify(open)); } catch {}
+    });
+  });
+})();

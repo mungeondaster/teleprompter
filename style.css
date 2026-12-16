@@ -156,3 +156,15 @@ dialog::backdrop { background: rgba(0,0,0,.65); }
 #areaPreview .ap-side { position: absolute; top: 0; bottom: 0; width: var(--colw); display: flex; align-items: center; justify-content: center;
   background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 10px, transparent 10px 20px); color: #ccd; font: 600 13px system-ui, sans-serif; text-align: center; }
 #areaPreview .ap-cam { position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: #111; border: 3px solid #4da3ff; }
+
+/* Collapsible settings sections */
+.fold { padding: 0; }
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  padding: 14px; user-select: none; -webkit-tap-highlight-color: transparent; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { margin: 0; }
+.fold > summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .2s; }
+.fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.fold[open] > summary h2 { color: var(--text, #e8ebf0); }
+.fold-body { padding: 0 14px 14px; }
