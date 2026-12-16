@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1014">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cue">
+<title>Cue Teleprompter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HOME / EDITOR ============ -->
+<main id="home">
+  <header class="topbar">
+    <div class="brand"><span class="logo">▲</span> Cue</div>
+    <div class="topbar-actions">
+      <label class="btn ghost" title="Open a .txt, .docx or .doc script">
+        <input type="file" id="fileInput" accept=".txt,.text,.md,.doc,.docx,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+        Open file
+      </label>
+      <button class="btn ghost" id="btnControls">Controller</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="row between">
+      <h2>Script</h2>
+      <span class="muted small" id="scriptStats"></span>
+    </div>
+    <textarea id="script" spellcheck="true" placeholder="Paste or type your script, or open a .txt / .docx / .doc file…"></textarea>
+    <p class="muted small">Tip: text in [square brackets] is shown as a cue in a different colour.</p>
+  </section>
+
+  <div class="launch">
+    <button class="btn primary big" id="btnPrompter">▶ Prompter</button>
+    <button class="btn rec big" id="btnCamera">● Camera mode</button>
+  </div>
+
+  <section class="card">
+    <h2>Preview</h2>
+    <div id="preview"><div id="previewText">This is how your script will look.<br>[pause] Then keep reading.</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Text</h2>
+    <div class="field"><label for="fontSize">Font size <b id="fontSizeVal"></b></label><input type="range" id="fontSize" min="20" max="180" step="2"></div>
+    <div class="field"><label for="lineHeight">Line spacing <b id="lineHeightVal"></b></label><input type="range" id="lineHeight" min="1" max="2.2" step="0.05"></div>
+    <div class="field"><label for="margin">Side margins <b id="marginVal"></b></label><input type="range" id="margin" min="0" max="30" step="1"></div>
+    <div class="field inline">
+      <label for="font">Font</label>
+      <select id="font">
+        <option value="sans">Sans</option>
+        <option value="serif">Serif</option>
+        <option value="verdana">Wide (Verdana)</option>
+        <option value="narrow">Narrow</option>
+        <option value="mono">Monospace</option>
+      </select>
+    </div>
+    <div class="field inline">
+      <label for="align">Alignment</label>
+      <select id="align"><option value="left">Left</option><option value="center">Center</option></select>
+    </div>
+    <div class="field inline"><label for="bold">Bold</label><input type="checkbox" id="bold" class="switch"></div>
+    <div class="field">
+      <label>Text colour</label>
+      <div class="swatches" data-target="textColor">
+        <button style="--c:#ffffff"></button><button style="--c:#ffe14d"></button><button style="--c:#5ef0ff"></button><button style="--c:#7dff8a"></button><button style="--c:#ff9b9b"></button><button style="--c:#000000"></button>
+        <input type="color" id="textColor">
+      </div>
+    </div>
+    <div class="field">
+      <label>Background</label>
+      <div class="swatches" data-target="bgColor">
+        <button style="--c:#000000"></button><button style="--c:#14213d"></button><button style="--c:#1f2a1f"></button><button style="--c:#333333"></button><button style="--c:#ffffff"></button>
+        <input type="color" id="bgColor">
+      </div>
+    </div>
+    <div class="field inline"><label for="cues">Highlight [cues]</label><input type="checkbox" id="cues" class="switch"></div>
+    <div class="field inline"><label for="cueColor">Cue colour</label><input type="color" id="cueColor"></div>
+  </section>
+
+  <section class="card">
+    <h2>Scrolling</h2>
+    <div class="field"><label for="speed">Speed <b id="speedVal"></b></label><input type="range" id="speed" min="0.5" max="30" step="0.5"></div>
+    <div class="field"><label for="countdown">Countdown <b id="countdownVal"></b></label><input type="range" id="countdown" min="0" max="10" step="1"></div>
+    <div class="field inline"><label for="guide">Reading guide line</label><input type="checkbox" id="guide" class="switch"></div>
+    <div class="field"><label for="guidePos">Guide position <b id="guidePosVal"></b></label><input type="range" id="guidePos" min="5" max="70" step="1"></div>
+    <div class="field inline"><label for="stick">Analog stick scrubs text</label><input type="checkbox" id="stick" class="switch"></div>
+  </section>
+
+  <section class="card">
+    <h2>Teleprompter glass</h2>
+    <p class="muted small">Mirror the text so it reads correctly when reflected in beam-splitter glass.</p>
+    <div class="field inline"><label for="mirrorH">Mirror horizontally (reversed text)</label><input type="checkbox" id="mirrorH" class="switch"></div>
+    <div class="field inline"><label for="mirrorV">Flip vertically</label><input type="checkbox" id="mirrorV" class="switch"></div>
+  </section>
+
+  <section class="card">
+    <h2>Camera mode</h2>
+    <div class="field"><label for="overlayHeight">Script area height <b id="overlayHeightVal"></b></label><input type="range" id="overlayHeight" min="20" max="100" step="5"></div>
+    <div class="field"><label for="overlayDim">Script backdrop darkness <b id="overlayDimVal"></b></label><input type="range" id="overlayDim" min="0" max="95" step="5"></div>
+    <div class="field inline"><label for="recScroll">Start scrolling when recording starts</label><input type="checkbox" id="recScroll" class="switch"></div>
+    <div class="field inline"><label for="audio">Record microphone audio</label><input type="checkbox" id="audio" class="switch"></div>
+    <div class="field inline">
+      <label for="quality">Video resolution</label>
+      <select id="quality"><option value="720">720p</option><option value="1080">1080p</option><option value="2160">4K (if supported)</option></select>
+    </div>
+    <p class="muted small">The script overlay is only on screen. Recordings contain just the camera and microphone.</p>
+  </section>
+
+  <section class="card">
+    <button class="btn ghost" id="btnReset">Reset settings to defaults</button>
+    <p class="muted small" id="installHint"></p>
+  </section>
+</main>
+
+<!-- ============ STAGE (prompter + camera) ============ -->
+<section id="stage" hidden>
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="viewport">
+    <div id="flip">
+      <div id="scroller"></div>
+      <div id="guideLine"><span></span></div>
+    </div>
+  </div>
+  <div id="countdownEl"></div>
+  <div id="toast"></div>
+
+  <div id="hud">
+    <button class="hbtn" data-act="exit" title="Exit (Esc)">✕</button>
+    <button class="hbtn" data-act="top" title="Back to top">⤒</button>
+    <button class="hbtn" data-act="mirror" id="hudMirror" title="Mirror">⇋</button>
+    <div class="hgroup">
+      <button class="hbtn" data-act="slower">−</button>
+      <span class="hlabel" id="hudSpeed">5</span>
+      <button class="hbtn" data-act="faster">+</button>
+    </div>
+    <div class="hgroup">
+      <button class="hbtn" data-act="smaller">A−</button>
+      <button class="hbtn" data-act="bigger">A+</button>
+    </div>
+    <span class="hlabel dim" id="hudLeft"></span>
+    <button class="hbtn play" data-act="playPause" id="hudPlay">▶</button>
+  </div>
+
+  <div id="camBar">
+    <button class="hbtn" id="btnFlipCam" title="Switch camera">⟲</button>
+    <button id="btnRec" title="Record"><span></span></button>
+    <span id="recTime">00:00</span>
+  </div>
+
+  <div id="progress"><div></div></div>
+</section>
+
+<!-- ============ CONTROLLER MAPPING ============ -->
+<dialog id="dlgControls">
+  <div class="dlg-head"><h2>Controller &amp; remote</h2><button class="btn ghost" data-close>Done</button></div>
+  <p class="muted small">Works with Bluetooth keyboards, page-turner / clicker remotes and game controllers. Pair the device with your phone first. Tap <b>+</b> next to an action, then press the button on your remote to assign it.</p>
+  <p class="small" id="padStatus">No game controller detected. Press any button on it to wake it up.</p>
+  <div id="mapList"></div>
+  <p id="listenMsg" class="listen" hidden>Press a key or controller button… <button class="btn ghost" id="btnCancelListen">Cancel</button></p>
+  <button class="btn ghost" id="btnResetMap">Restore default buttons</button>
+</dialog>
+
+<!-- ============ RECORDING RESULT ============ -->
+<dialog id="dlgTake">
+  <div class="dlg-head"><h2>Your take</h2><span class="muted small" id="takeInfo"></span></div>
+  <video id="takeVideo" controls playsinline></video>
+  <div class="row wrap">
+    <button class="btn primary" id="btnShare">Share / Save to Photos</button>
+    <a class="btn" id="btnDownload" download>Download</a>
+    <button class="btn danger" id="btnDiscard">Delete</button>
+    <button class="btn ghost" id="btnTakeDone">Done</button>
+  </div>
+</dialog>
+
+<script src="importers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
