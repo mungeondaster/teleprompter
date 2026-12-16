@@ -28,7 +28,7 @@ const DEFAULTS = {
   textColor: '#ffffff', bgColor: '#000000', cues: true, cueColor: '#ffd166',
   speed: 5, countdown: 3, guide: true, guidePos: 30, stick: true,
   mirrorH: false, mirrorV: false,
-  overlayHeight: 45, overlayHeightLand: 100, overlayWidthLand: 70, camSide: 'auto', overlayDim: 55, recScroll: true, audio: true, quality: '1080', facing: 'user',
+  overlayHeight: 45, overlayHeightLand: 100, overlayWidthLand: 70, camSide: 'auto', overlayDim: 55, recScroll: true, audio: true, audioClean: false, quality: '1080', facing: 'user',
 };
 const FONTS = {
   sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -318,8 +318,8 @@ function toast(msg) {
 /* touch / mouse on the stage: tap = play/pause, drag = scroll by hand */
 let drag = null;
 stage.addEventListener('pointerdown', e => {
-  if (e.target.closest('#hud, #camBar')) return;
-  drag = { y: e.clientY, pos: P.pos, moved: false, wasPlaying: P.playing, inText: !!e.target.closest('#viewport') };
+  if (e.target.closest('#hud, button')) return;   // only real buttons and the control bar are excluded
+  drag = { y: e.clientY, pos: P.pos, moved: false, wasPlaying: P.playing };
 });
 stage.addEventListener('pointermove', e => {
   if (!drag) return;
@@ -329,7 +329,7 @@ stage.addEventListener('pointermove', e => {
 });
 stage.addEventListener('pointerup', () => {
   if (!drag) return;
-  if (!drag.moved) { if (drag.inText || mode !== 'camera') togglePlay(); showHud(); }
+  if (!drag.moved) { togglePlay(); showHud(); }   // tap anywhere (outside the buttons) pauses / resumes
   else if (drag.wasPlaying) { P.playing = true; updateHud(); }
   drag = null;
 });
@@ -503,7 +503,12 @@ async function startCamera() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: S.facing, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30 } },
-      audio: S.audio ? { echoCancellation: true, noiseSuppression: true } : false,
+      // Phone-call processing (echo cancel, noise suppression, auto gain) is off unless the user wants clean-up:
+      // it makes voices sound thin and pumpy, and nothing is playing through the speaker while recording.
+      audio: S.audio ? {
+        echoCancellation: S.audioClean, noiseSuppression: S.audioClean, autoGainControl: S.audioClean,
+        sampleRate: { ideal: 48000 }, sampleSize: { ideal: 16 }, channelCount: { ideal: 2 },
+      } : false,
     });
   } catch (err) {
     console.error(err);
@@ -541,12 +546,19 @@ function startRecording() {
   if (mime === null) return alert('This browser cannot record video.');
   chunks = [];
   try {
-    recorder = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: S.quality === '2160' ? 20e6 : S.quality === '1080' ? 8e6 : 4e6 });
+    recorder = new MediaRecorder(stream, { mimeType: mime || undefined, audioBitsPerSecond: 192000,
+      videoBitsPerSecond: S.quality === '2160' ? 20e6 : S.quality === '1080' ? 8e6 : 4e6 });
   } catch { recorder = new MediaRecorder(stream); }
   recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   recorder.onstop = finishTake;
   recorder.start(1000);
   recStart = performance.now();
+  // what the phone actually delivered, shown on the take afterwards
+  const at = stream.getAudioTracks()[0], as = at ? at.getSettings() : null;
+  recAudio = as ? {
+    rate: as.sampleRate, ch: as.channelCount, kbps: Math.round((recorder.audioBitsPerSecond || 0) / 1000),
+    clean: !!(as.echoCancellation || as.noiseSuppression || as.autoGainControl),
+  } : null;
   $('#btnRec').classList.add('on'); $('#recTime').classList.add('on');
   recTick = setInterval(() => { $('#recTime').textContent = fmtTime((performance.now() - recStart) / 1000); }, 250);
   if (S.recScroll && !P.playing) play();
@@ -559,7 +571,16 @@ function stopRecording() {
   if (P.playing) pause();
 }
 
-let take = null;
+let take = null, recAudio = null;
+function audioSummary() {
+  if (!recAudio) return 'no audio';
+  const parts = [];
+  if (recAudio.rate) parts.push(`${+(recAudio.rate / 1000).toFixed(1)} kHz`);
+  if (recAudio.ch) parts.push(recAudio.ch > 1 ? 'stereo' : 'mono');
+  if (recAudio.kbps) parts.push(`${recAudio.kbps} kbps`);
+  parts.push(recAudio.clean ? 'voice clean-up on' : 'unprocessed');
+  return 'audio ' + parts.join(' ');
+}
 function finishTake() {
   const type = recorder.mimeType || chunks[0]?.type || 'video/webm';
   const blob = new Blob(chunks, { type });
@@ -572,7 +593,7 @@ function finishTake() {
   $('#takeVideo').src = take.url;
   $('#btnDownload').href = take.url;
   $('#btnDownload').download = name;
-  $('#takeInfo').textContent = `${(blob.size / 1048576).toFixed(1)} MB · ${ext.toUpperCase()}`;
+  $('#takeInfo').textContent = `${(blob.size / 1048576).toFixed(1)} MB · ${ext.toUpperCase()} · ${audioSummary()}`;
   const file = new File([blob], name, { type });
   $('#btnShare').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
   take.file = file;
