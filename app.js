@@ -28,7 +28,7 @@ const DEFAULTS = {
   textColor: '#ffffff', bgColor: '#000000', cues: true, cueColor: '#ffd166',
   speed: 5, countdown: 3, guide: true, guidePos: 30, stick: true,
   mirrorH: false, mirrorV: false,
-  overlayHeight: 45, overlayDim: 55, recScroll: true, audio: true, quality: '1080', facing: 'user',
+  overlayHeight: 45, overlayHeightLand: 100, overlayDim: 55, recScroll: true, audio: true, quality: '1080', facing: 'user',
 };
 const FONTS = {
   sans: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -57,8 +57,10 @@ function stats() {
 
 const FMT = {
   fontSize: v => v + 'px', lineHeight: v => (+v).toFixed(2), margin: v => v + '%', speed: v => v,
-  countdown: v => v == 0 ? 'off' : v + 's', guidePos: v => v + '%', overlayHeight: v => v + '%', overlayDim: v => v + '%',
+  countdown: v => v == 0 ? 'off' : v + 's', guidePos: v => v + '%', overlayHeight: v => v + '%', overlayHeightLand: v => v + '%', overlayDim: v => v + '%',
 };
+const isLandscape = () => matchMedia('(orientation: landscape)').matches;
+const areaHeight = () => isLandscape() ? S.overlayHeightLand : S.overlayHeight;
 function bindControls() {
   for (const key of Object.keys(DEFAULTS)) {
     const el = document.getElementById(key);
@@ -182,7 +184,7 @@ function layoutStage(keepRatio) {
   const ratio = P.max ? P.pos / P.max : 0;
   const camera = mode === 'camera';
   stage.style.background = camera ? '#000' : S.bgColor;
-  viewport.style.height = camera ? S.overlayHeight + '%' : '';
+  viewport.style.height = camera ? areaHeight() + '%' : '';
   viewport.style.background = camera ? `rgba(0,0,0,${S.overlayDim / 100})` : 'transparent';
   textStyle(scroller);
   flip.style.transform = mirrorTransform();
@@ -585,6 +587,40 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.ser
     ? 'Install: tap Share → Add to Home Screen for a full-screen app that works offline.'
     : 'Install: use your browser menu → Install app / Add to Home screen for a full-screen app that works offline.';
 })();
+
+/* ================= camera script-area preview ================= */
+// While a camera slider is being dragged, outline where the script will sit on screen, with real text.
+const ap = $('#areaPreview');
+let apTimer = null, apDragging = false, apOrient = null;
+function showAreaPreview() {
+  const land = apOrient ? apOrient === 'landscape' : isLandscape();
+  const h = land ? S.overlayHeightLand : S.overlayHeight;
+  ap.hidden = false;
+  ap.classList.toggle('land', isLandscape());
+  const box = ap.querySelector('.ap-box');
+  box.style.height = h + '%';
+  box.style.background = `rgba(0,0,0,${S.overlayDim / 100})`;
+  const t = ap.querySelector('.ap-text');
+  textStyle(t);
+  t.innerHTML = renderScript(S.script.slice(0, 800));
+  t.style.paddingTop = Math.round(box.clientHeight * Math.min(S.guidePos, 40) / 100) + 'px';
+  ap.querySelector('.ap-label').textContent = `Script area ${h}%`;
+  ap.querySelector('.ap-hint').textContent = land === isLandscape() ? ''
+    : land ? 'Turn your phone sideways to see this setting' : 'Hold your phone upright to see this setting';
+  clearTimeout(apTimer);
+  if (!apDragging) apTimer = setTimeout(hideAreaPreview, 1500);
+}
+function hideAreaPreview() { if (!apDragging) ap.hidden = true; }
+$$('.area-slider').forEach(sl => {
+  sl.addEventListener('pointerdown', () => { apDragging = true; apOrient = sl.dataset.orient || null; showAreaPreview(); });
+  // queued so the settings listener (added later by bindControls) stores the new value first
+  sl.addEventListener('input', () => { apOrient = sl.dataset.orient || null; queueMicrotask(showAreaPreview); });
+  const end = () => { apDragging = false; clearTimeout(apTimer); apTimer = setTimeout(hideAreaPreview, 700); };
+  sl.addEventListener('pointerup', end);
+  sl.addEventListener('pointercancel', end);
+  sl.addEventListener('change', end);
+});
+addEventListener('resize', () => { if (!ap.hidden) showAreaPreview(); });
 
 bindControls();
 applyStyle();

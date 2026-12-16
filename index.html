@@ -103,8 +103,10 @@
 
   <section class="card">
     <h2>Camera mode</h2>
-    <div class="field"><label for="overlayHeight">Script area height <b id="overlayHeightVal"></b></label><input type="range" id="overlayHeight" min="20" max="100" step="5"></div>
-    <div class="field"><label for="overlayDim">Script backdrop darkness <b id="overlayDimVal"></b></label><input type="range" id="overlayDim" min="0" max="95" step="5"></div>
+    <p class="muted small">Drag a slider to see a red outline of where the script will sit over the camera.</p>
+    <div class="field"><label for="overlayHeight">Script area height, upright <b id="overlayHeightVal"></b></label><input type="range" id="overlayHeight" class="area-slider" data-orient="portrait" min="20" max="100" step="5"></div>
+    <div class="field"><label for="overlayHeightLand">Script area height, sideways <b id="overlayHeightLandVal"></b></label><input type="range" id="overlayHeightLand" class="area-slider" data-orient="landscape" min="20" max="100" step="5"></div>
+    <div class="field"><label for="overlayDim">Script backdrop darkness <b id="overlayDimVal"></b></label><input type="range" id="overlayDim" class="area-slider" min="0" max="95" step="5"></div>
     <div class="field inline"><label for="recScroll">Start scrolling when recording starts</label><input type="checkbox" id="recScroll" class="switch"></div>
     <div class="field inline"><label for="audio">Record microphone audio</label><input type="checkbox" id="audio" class="switch"></div>
     <div class="field inline">
@@ -179,6 +181,12 @@
     <button class="btn ghost" id="btnTakeDone">Done</button>
   </div>
 </dialog>
+
+<!-- ============ SCRIPT-AREA PREVIEW (shown while dragging camera sliders) ============ -->
+<div id="areaPreview" hidden>
+  <div class="ap-box"><div class="ap-text"></div><span class="ap-label"></span></div>
+  <div class="ap-hint"></div>
+</div>
 
 <script src="importers.js"></script>
 <script src="app.js"></script>
